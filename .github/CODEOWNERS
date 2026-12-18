@@ -1,0 +1,22 @@
+# Replace @usernames with real GitHub usernames.
+* @TEAM-LEAD-USERNAME
+
+/src/layouts/                 @SNEHA-USERNAME @TEAM-LEAD-USERNAME
+/src/components/              @SNEHA-USERNAME @TEAM-LEAD-USERNAME
+/src/styles/                  @SNEHA-USERNAME @TEAM-LEAD-USERNAME
+/src/routes/                  @TEAM-LEAD-USERNAME
+/src/App.jsx                  @TEAM-LEAD-USERNAME
+
+/src/modules/admin/           @SNEHA-USERNAME
+/src/modules/verification/    @VISHWAJEETH-USERNAME
+/src/modules/complaints/      @VARUN-USERNAME
+/src/modules/analytics/       @KAMAL-USERNAME
+/src/modules/worker/          @SUSHMITHA-USERNAME
+/src/modules/attendance/      @SOURABH-USERNAME
+/src/modules/notifications/   @NAWAZ-USERNAME
+/src/modules/reviews/         @NAWAZ-USERNAME
+/src/modules/auth/            @PRAVEEN-USERNAME
+/src/modules/employer/        @PRAVEEN-USERNAME
+/src/modules/discovery/       @SURAJ-USERNAME
+/src/modules/booking/         @VANDHANA-USERNAME
+/src/modules/services/        @KUMARSWAMY-USERNAME

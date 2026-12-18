@@ -1,0 +1,12 @@
+.hh-btn {
+  font: inherit;
+  padding: var(--space-2) var(--space-4);
+  border-radius: var(--radius);
+  border: 1px solid transparent;
+  cursor: pointer;
+}
+.hh-btn--primary { background: var(--color-primary); color: #fff; }
+.hh-btn--primary:hover { background: var(--color-primary-dark); }
+.hh-btn--secondary { background: transparent; color: var(--color-primary); border-color: var(--color-primary); }
+.hh-btn--danger { background: var(--color-danger); color: #fff; }
+.hh-btn:disabled { opacity: 0.5; cursor: not-allowed; }
