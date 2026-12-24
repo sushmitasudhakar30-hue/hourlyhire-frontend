@@ -23,6 +23,7 @@ import LiveShiftTimer from './LiveShiftTimer.jsx';
  */
 const CheckInOutPanel = memo(function CheckInOutPanel({
   shift,
+  isSubmitting = false,
   siteConfirmed,
   onToggleSiteConfirmed,
   shiftNote,
@@ -146,9 +147,14 @@ const CheckInOutPanel = memo(function CheckInOutPanel({
 
         <div className="wa-checkin-actions">
           {isIdle && (
-            <button type="button" className="btn btn--primary btn--lg" onClick={onCheckIn}>
+            <button
+              type="button"
+              className="btn btn--primary btn--lg"
+              disabled={isSubmitting}
+              onClick={onCheckIn}
+            >
               <LogIn size={18} aria-hidden="true" />
-              <span>Check In Now</span>
+              <span>{isSubmitting ? 'Checking In...' : 'Check In Now'}</span>
             </button>
           )}
 
@@ -157,6 +163,7 @@ const CheckInOutPanel = memo(function CheckInOutPanel({
               <button
                 type="button"
                 className="btn btn--outline"
+                disabled={isSubmitting}
                 onClick={onToggleBreak}
               >
                 {isOnBreak ? (
@@ -172,9 +179,14 @@ const CheckInOutPanel = memo(function CheckInOutPanel({
                 )}
               </button>
 
-              <button type="button" className="btn btn--dark btn--lg" onClick={onCheckOut}>
+              <button
+                type="button"
+                className="btn btn--dark btn--lg"
+                disabled={isSubmitting}
+                onClick={onCheckOut}
+              >
                 <LogOut size={18} aria-hidden="true" />
-                <span>Check Out</span>
+                <span>{isSubmitting ? 'Saving...' : 'Check Out'}</span>
               </button>
             </>
           )}

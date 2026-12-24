@@ -144,3 +144,172 @@ export function getAttendanceStatusMeta(status) {
       return { label: 'Not Checked In', tone: 'idle' };
   }
 }
+
+/* --------------------------------------------------------------------------
+   Point 2: Daily Attendance Records & Working-Hours Summaries
+   -------------------------------------------------------------------------- */
+
+export const RECORD_STATUS = {
+  ON_TIME: 'on_time',
+  LATE: 'late',
+  MISSING_CHECKOUT: 'missing_checkout',
+  UPCOMING: 'upcoming',
+};
+
+export const INITIAL_DAILY_RECORDS = [
+  {
+    id: 'REC-2026-1224',
+    date: '2026-12-24',
+    dayLabel: 'Thu, 24 Dec',
+    employerName: 'GreenLeaf Residences',
+    jobTitle: 'Electrical Panel Inspection & Wiring',
+    location: 'Indiranagar, 12th Main',
+    plannedStart: '09:00',
+    plannedEnd: '17:00',
+    actualCheckIn: '08:56',
+    actualCheckOut: '17:05',
+    breakMinutes: 30,
+    plannedHours: 8,
+    actualHours: 7.65,
+    status: RECORD_STATUS.ON_TIME,
+    approvalStatus: SHIFT_APPROVAL_STATUS.PENDING,
+    note: 'Completed panel check on Blocks A & B.',
+  },
+  {
+    id: 'REC-2026-1223',
+    date: '2026-12-23',
+    dayLabel: 'Wed, 23 Dec',
+    employerName: 'Metro Co-Work Hub',
+    jobTitle: 'Backup Inverter & Lighting Check',
+    location: 'Koramangala 4th Block',
+    plannedStart: '09:00',
+    plannedEnd: '17:00',
+    actualCheckIn: '09:22',
+    actualCheckOut: '17:15',
+    breakMinutes: 30,
+    plannedHours: 8,
+    actualHours: 7.38,
+    status: RECORD_STATUS.LATE,
+    approvalStatus: SHIFT_APPROVAL_STATUS.APPROVED,
+    note: 'Traffic delay near Silk Board; informed supervisor.',
+  },
+  {
+    id: 'REC-2026-1222',
+    date: '2026-12-22',
+    dayLabel: 'Tue, 22 Dec',
+    employerName: 'Oakridge Retail Plaza',
+    jobTitle: 'HVAC & Breaker Maintenance',
+    location: 'HSR Layout Sector 2',
+    plannedStart: '10:00',
+    plannedEnd: '18:00',
+    actualCheckIn: '09:55',
+    actualCheckOut: null,
+    breakMinutes: 30,
+    plannedHours: 8,
+    actualHours: 0,
+    status: RECORD_STATUS.MISSING_CHECKOUT,
+    approvalStatus: SHIFT_APPROVAL_STATUS.NEEDS_REVIEW,
+    note: 'Check-out missed after closing; correction needed.',
+  },
+  {
+    id: 'REC-2026-1221',
+    date: '2026-12-21',
+    dayLabel: 'Mon, 21 Dec',
+    employerName: 'GreenLeaf Residences',
+    jobTitle: 'Common Area Lighting Upgrade',
+    location: 'Indiranagar, 12th Main',
+    plannedStart: '09:00',
+    plannedEnd: '15:00',
+    actualCheckIn: '08:58',
+    actualCheckOut: '15:10',
+    breakMinutes: 15,
+    plannedHours: 6,
+    actualHours: 5.95,
+    status: RECORD_STATUS.ON_TIME,
+    approvalStatus: SHIFT_APPROVAL_STATUS.APPROVED,
+    note: 'All 18 LED fixtures replaced.',
+  },
+  {
+    id: 'REC-2026-1219',
+    date: '2026-12-19',
+    dayLabel: 'Sat, 19 Dec',
+    employerName: 'Brigade Tech Park',
+    jobTitle: 'Socket & Earthing Audit',
+    location: 'Whitefield Main Rd',
+    plannedStart: '09:30',
+    plannedEnd: '17:30',
+    actualCheckIn: '09:28',
+    actualCheckOut: '17:45',
+    breakMinutes: 30,
+    plannedHours: 8,
+    actualHours: 7.78,
+    status: RECORD_STATUS.ON_TIME,
+    approvalStatus: SHIFT_APPROVAL_STATUS.APPROVED,
+    note: 'Audit report signed by facility manager.',
+  },
+  {
+    id: 'REC-2026-1218',
+    date: '2026-12-18',
+    dayLabel: 'Fri, 18 Dec',
+    employerName: 'Metro Co-Work Hub',
+    jobTitle: 'Conference Room AV Wiring',
+    location: 'Koramangala 4th Block',
+    plannedStart: '10:00',
+    plannedEnd: '16:00',
+    actualCheckIn: '10:18',
+    actualCheckOut: '16:20',
+    breakMinutes: 20,
+    plannedHours: 6,
+    actualHours: 5.7,
+    status: RECORD_STATUS.LATE,
+    approvalStatus: SHIFT_APPROVAL_STATUS.APPROVED,
+    note: 'Arrived 18 mins late; stayed 20 mins extra.',
+  },
+];
+
+/**
+ * Compute working-hours summary across a list of daily attendance records.
+ */
+export function computeWorkingHoursSummary(records) {
+  const totalRecords = records.length;
+  const totalPlannedHours = Number(
+    records.reduce((sum, rec) => sum + (rec.plannedHours || 0), 0).toFixed(2),
+  );
+  const totalActualHours = Number(
+    records.reduce((sum, rec) => sum + (rec.actualHours || 0), 0).toFixed(2),
+  );
+  const totalBreakMinutes = records.reduce((sum, rec) => sum + (rec.breakMinutes || 0), 0);
+  const completedDays = records.filter((rec) => rec.actualHours > 0).length;
+  const avgDailyHours = completedDays > 0 ? Number((totalActualHours / completedDays).toFixed(2)) : 0;
+  const varianceHours = Number((totalActualHours - totalPlannedHours).toFixed(2));
+  const completionPercent =
+    totalPlannedHours > 0 ? Math.min(100, Math.round((totalActualHours / totalPlannedHours) * 100)) : 0;
+
+  return {
+    totalRecords,
+    completedDays,
+    totalPlannedHours,
+    totalActualHours,
+    totalBreakMinutes,
+    avgDailyHours,
+    varianceHours,
+    completionPercent,
+  };
+}
+
+/**
+ * Map a daily record status to label and CSS tone.
+ */
+export function getRecordStatusMeta(status) {
+  switch (status) {
+    case RECORD_STATUS.ON_TIME:
+      return { label: 'On Time', tone: 'active' };
+    case RECORD_STATUS.LATE:
+      return { label: 'Late Arrival', tone: 'warning' };
+    case RECORD_STATUS.MISSING_CHECKOUT:
+      return { label: 'Missing Check-Out', tone: 'danger' };
+    case RECORD_STATUS.UPCOMING:
+    default:
+      return { label: 'Scheduled', tone: 'idle' };
+  }
+}

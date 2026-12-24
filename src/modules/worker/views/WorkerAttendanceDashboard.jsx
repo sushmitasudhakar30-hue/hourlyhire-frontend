@@ -17,6 +17,10 @@ export default function WorkerAttendanceDashboard() {
     activeShift,
     selectedShiftId,
     selectShift,
+    isLoading,
+    loadError,
+    isSubmitting,
+    retryLoad,
     siteConfirmed,
     setSiteConfirmed,
     shiftNote,
@@ -85,26 +89,41 @@ export default function WorkerAttendanceDashboard() {
           />
         </div>
 
-        <div className="wa-main-grid">
-          <CheckInOutPanel
-            shift={activeShift}
-            siteConfirmed={siteConfirmed}
-            onToggleSiteConfirmed={setSiteConfirmed}
-            shiftNote={shiftNote}
-            onChangeShiftNote={setShiftNote}
-            feedback={feedback}
-            timeline={shiftTimeline}
-            onCheckIn={handleCheckIn}
-            onToggleBreak={handleToggleBreak}
-            onCheckOut={handleCheckOut}
-          />
+        {isLoading ? (
+          <div className="empty-state empty-state--compact" role="status">
+            <p>Loading your attendance dashboard...</p>
+          </div>
+        ) : loadError ? (
+          <div className="empty-state empty-state--compact" role="alert">
+            <h3>Could not load dashboard</h3>
+            <p className="wa-placeholder__desc">{loadError}</p>
+            <button type="button" className="btn btn--primary btn--sm" onClick={retryLoad}>
+              Retry
+            </button>
+          </div>
+        ) : (
+          <div className="wa-main-grid">
+            <CheckInOutPanel
+              shift={activeShift}
+              isSubmitting={isSubmitting}
+              siteConfirmed={siteConfirmed}
+              onToggleSiteConfirmed={setSiteConfirmed}
+              shiftNote={shiftNote}
+              onChangeShiftNote={setShiftNote}
+              feedback={feedback}
+              timeline={shiftTimeline}
+              onCheckIn={handleCheckIn}
+              onToggleBreak={handleToggleBreak}
+              onCheckOut={handleCheckOut}
+            />
 
-          <TodayShiftList
-            shifts={shifts}
-            selectedShiftId={selectedShiftId}
-            onSelectShift={selectShift}
-          />
-        </div>
+            <TodayShiftList
+              shifts={shifts}
+              selectedShiftId={selectedShiftId}
+              onSelectShift={selectShift}
+            />
+          </div>
+        )}
       </div>
     </section>
   );

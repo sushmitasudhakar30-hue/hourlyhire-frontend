@@ -22,6 +22,9 @@ const WorkerLayout = lazy(() =>
 const WorkerAttendanceDashboard = lazy(() =>
   import('./modules/worker/views/WorkerAttendanceDashboard.jsx'),
 );
+const DailyAttendanceRecords = lazy(() =>
+  import('./modules/worker/views/DailyAttendanceRecords.jsx'),
+);
 const WorkerFeaturePlaceholder = lazy(() =>
   import('./modules/worker/views/WorkerFeaturePlaceholder.jsx'),
 );
@@ -122,15 +125,7 @@ function AppShell({ reloaded }) {
               path="records"
               element={
                 <Suspense fallback={<div className="container section">Loading records...</div>}>
-                  <WorkerFeaturePlaceholder
-                    title="Daily Records & Working Hours"
-                    description="Points 2–4: Daily attendance logs, completed vs. planned hours, late arrival and missing check-out indicators."
-                    points={[
-                      'Daily attendance records and working-hours summaries',
-                      'Completed hours and planned-versus-actual hours comparison',
-                      'Late arrival and missing check-out indicators',
-                    ]}
-                  />
+                  <DailyAttendanceRecords />
                 </Suspense>
               }
             />
