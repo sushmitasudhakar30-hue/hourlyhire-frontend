@@ -1,0 +1,64 @@
+@keyframes marquee {
+  from {
+    transform: translateX(0);
+  }
+  to {
+    transform: translateX(calc(-100% - var(--marquee-gap, 1rem)));
+  }
+}
+
+@keyframes marquee-vertical {
+  from {
+    transform: translateY(0);
+  }
+  to {
+    transform: translateY(calc(-100% - var(--marquee-gap, 1rem)));
+  }
+}
+
+.marquee {
+  display: flex;
+  overflow: hidden;
+  gap: var(--marquee-gap, 1rem);
+  padding: 0.5rem;
+}
+
+.marquee--vertical {
+  flex-direction: column;
+}
+
+.marquee--horizontal {
+  flex-direction: row;
+}
+
+.marquee__track {
+  display: flex;
+  flex-shrink: 0;
+  justify-content: space-around;
+  gap: var(--marquee-gap, 1rem);
+  animation-duration: var(--marquee-duration, 40s);
+  animation-iteration-count: infinite;
+  animation-timing-function: linear;
+}
+
+.marquee__track--horizontal {
+  flex-direction: row;
+  animation-name: marquee;
+}
+
+.marquee__track--vertical {
+  flex-direction: column;
+  animation-name: marquee-vertical;
+}
+
+.marquee__track--pause-on-hover {
+  animation-play-state: running;
+}
+
+.marquee:hover .marquee__track--pause-on-hover {
+  animation-play-state: paused;
+}
+
+.marquee__track--reverse {
+  animation-direction: reverse;
+}
