@@ -313,3 +313,89 @@ export function getRecordStatusMeta(status) {
       return { label: 'Scheduled', tone: 'idle' };
   }
 }
+
+/* --------------------------------------------------------------------------
+   Point 3: Completed Hours & Planned-Versus-Actual Comparison
+   -------------------------------------------------------------------------- */
+
+/**
+ * Build planned-vs-actual hours comparison metrics and bar-width percentages
+ * from a list of daily attendance records.
+ */
+export function computePlannedVsActualComparison(records = []) {
+  const safeRecords = Array.isArray(records) ? records : [];
+  if (safeRecords.length === 0) {
+    return {
+      totalCompletedHours: 0,
+      totalPlannedHours: 0,
+      netVarianceHours: 0,
+      adherencePercent: 0,
+      onTargetCount: 0,
+      items: [],
+    };
+  }
+
+  const maxHours = Math.max(
+    1,
+    ...safeRecords.map((rec) => Math.max(rec.plannedHours || 0, rec.actualHours || 0)),
+  );
+
+  let totalCompletedHours = 0;
+  let totalPlannedHours = 0;
+  let onTargetCount = 0;
+
+  const items = safeRecords.map((rec) => {
+    const planned = Number(rec.plannedHours || 0);
+    const actual = Number(rec.actualHours || 0);
+    const variance = Number((actual - planned).toFixed(2));
+
+    totalPlannedHours += planned;
+    totalCompletedHours += actual;
+
+    let varianceTone = 'neutral';
+    let varianceText = 'On Target';
+
+    if (rec.status === RECORD_STATUS.MISSING_CHECKOUT) {
+      varianceTone = 'danger';
+      varianceText = 'Missing Out';
+    } else if (Math.abs(variance) <= 0.25) {
+      onTargetCount += 1;
+      varianceTone = 'active';
+      varianceText = variance === 0 ? 'Exact Match' : `${variance > 0 ? '+' : ''}${variance}h`;
+    } else if (variance > 0.25) {
+      varianceTone = 'active';
+      varianceText = `+${variance}h`;
+    } else {
+      varianceTone = 'warning';
+      varianceText = `${variance}h`;
+    }
+
+    return {
+      id: rec.id,
+      dayLabel: rec.dayLabel,
+      employerName: rec.employerName,
+      plannedHours: planned,
+      actualHours: actual,
+      varianceHours: variance,
+      varianceTone,
+      varianceText,
+      plannedWidthPercent: Math.round((planned / maxHours) * 100),
+      actualWidthPercent: Math.round((actual / maxHours) * 100),
+    };
+  });
+
+  const roundedCompleted = Number(totalCompletedHours.toFixed(2));
+  const roundedPlanned = Number(totalPlannedHours.toFixed(2));
+  const netVarianceHours = Number((roundedCompleted - roundedPlanned).toFixed(2));
+  const adherencePercent =
+    roundedPlanned > 0 ? Math.min(100, Math.round((roundedCompleted / roundedPlanned) * 100)) : 0;
+
+  return {
+    totalCompletedHours: roundedCompleted,
+    totalPlannedHours: roundedPlanned,
+    netVarianceHours,
+    adherencePercent,
+    onTargetCount,
+    items,
+  };
+}

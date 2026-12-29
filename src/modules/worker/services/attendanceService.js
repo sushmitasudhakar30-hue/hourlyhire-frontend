@@ -94,4 +94,11 @@ export const attendanceService = {
   async getDailyRecords() {
     return cloneData(INITIAL_DAILY_RECORDS);
   },
+
+  /**
+   * GET /api/worker/attendance/hours-comparison
+   */
+  async getPlannedVsActualHours() {
+    return cloneData(INITIAL_DAILY_RECORDS);
+  },
 };

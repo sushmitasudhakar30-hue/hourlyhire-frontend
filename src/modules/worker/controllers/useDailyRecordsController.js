@@ -1,5 +1,8 @@
 import { useCallback, useEffect, useMemo, useState } from 'react';
-import { computeWorkingHoursSummary } from '../models/attendanceModel.js';
+import {
+  computePlannedVsActualComparison,
+  computeWorkingHoursSummary,
+} from '../models/attendanceModel.js';
 import { attendanceService } from '../services/attendanceService.js';
 
 /**
@@ -67,6 +70,11 @@ export function useDailyRecordsController() {
     [filteredRecords],
   );
 
+  const plannedVsActual = useMemo(
+    () => computePlannedVsActualComparison(filteredRecords),
+    [filteredRecords],
+  );
+
   return {
     records: filteredRecords,
     totalRecordCount: records.length,
@@ -74,6 +82,7 @@ export function useDailyRecordsController() {
     loadError,
     retryLoad: () => loadRecords(),
     summary,
+    plannedVsActual,
     statusFilter,
     setStatusFilter,
     searchQuery,

@@ -906,6 +906,151 @@
   color: var(--muted);
 }
 
+/* --------------- Point 3: Planned vs Actual Comparison ------------------ */
+.wa-pva-header {
+  display: flex;
+  align-items: flex-end;
+  justify-content: space-between;
+  gap: 16px;
+  flex-wrap: wrap;
+}
+
+.wa-pva-totals {
+  display: flex;
+  align-items: center;
+  gap: 18px;
+  flex-wrap: wrap;
+}
+
+.wa-pva-metric {
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+}
+
+.wa-pva-metric span {
+  font-size: 0.72rem;
+  font-weight: 650;
+  text-transform: uppercase;
+  letter-spacing: 0.05em;
+  color: var(--muted);
+}
+
+.wa-pva-metric strong {
+  font-size: 0.98rem;
+  font-weight: 800;
+  font-variant-numeric: tabular-nums;
+  color: var(--ink-900);
+}
+
+.wa-pva-legend {
+  display: flex;
+  align-items: center;
+  gap: 18px;
+  flex-wrap: wrap;
+  font-size: 0.8rem;
+  font-weight: 600;
+  color: var(--text-soft);
+}
+
+.wa-pva-legend__item {
+  display: inline-flex;
+  align-items: center;
+  gap: 7px;
+}
+
+.wa-pva-swatch {
+  width: 12px;
+  height: 12px;
+  border-radius: 4px;
+}
+
+.wa-pva-swatch--planned {
+  background: var(--cream-300);
+  border: 1px solid var(--line-strong);
+}
+
+.wa-pva-swatch--actual {
+  background: var(--grad-brand);
+}
+
+.wa-pva-list {
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+}
+
+.wa-pva-row {
+  display: grid;
+  grid-template-columns: 180px minmax(0, 1fr) 116px;
+  align-items: center;
+  gap: 16px;
+  padding: 12px 14px;
+  border-radius: var(--radius);
+  background: #ffffff;
+  border: 1px solid var(--line);
+}
+
+.wa-pva-row__info {
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+  min-width: 0;
+}
+
+.wa-pva-row__info strong {
+  font-size: 0.88rem;
+  color: var(--ink-900);
+}
+
+.wa-pva-row__info span {
+  font-size: 0.78rem;
+  color: var(--muted);
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+.wa-pva-bars {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+}
+
+.wa-pva-bar-track {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+}
+
+.wa-pva-bar {
+  height: 9px;
+  border-radius: var(--radius-pill);
+  min-width: 4px;
+  transition: width 0.35s var(--ease);
+}
+
+.wa-pva-bar--planned {
+  background: var(--cream-300);
+  border: 1px solid var(--line-strong);
+}
+
+.wa-pva-bar--actual {
+  background: var(--grad-brand);
+}
+
+.wa-pva-bar-val {
+  font-size: 0.76rem;
+  font-weight: 700;
+  font-variant-numeric: tabular-nums;
+  color: var(--text-soft);
+}
+
+.wa-pva-row__status {
+  display: flex;
+  justify-content: flex-end;
+}
+
 /* ---------------------------- Responsive -------------------------------- */
 @media (max-width: 1024px) {
   .wa-shell {
@@ -997,6 +1142,15 @@
 }
 
 @media (max-width: 768px) {
+  .wa-pva-row {
+    grid-template-columns: 1fr;
+    gap: 10px;
+  }
+
+  .wa-pva-row__status {
+    justify-content: flex-start;
+  }
+
   .wa-table thead {
     display: none;
   }
