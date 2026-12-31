@@ -399,3 +399,230 @@ export function computePlannedVsActualComparison(records = []) {
     items,
   };
 }
+
+/* --------------------------------------------------------------------------
+   Point 4: Late Arrival & Missing Check-Out Indicators
+   -------------------------------------------------------------------------- */
+
+/**
+ * Parse a 24-hour "HH:MM" string into total minutes since midnight.
+ * Returns null for invalid or missing inputs.
+ */
+export function parseTime24ToMinutes(time24) {
+  if (typeof time24 !== 'string' || !time24.includes(':')) return null;
+  const [hoursStr, minutesStr] = time24.split(':');
+  const hours = Number(hoursStr);
+  const minutes = Number(minutesStr);
+  if (!Number.isFinite(hours) || !Number.isFinite(minutes)) return null;
+  return hours * 60 + minutes;
+}
+
+/**
+ * Calculate how many minutes late a worker checked in relative to plannedStart.
+ * Returns 0 if on time, early, or missing timestamps.
+ */
+export function getShiftLateMinutes(plannedStart, actualCheckIn) {
+  const plannedMins = parseTime24ToMinutes(plannedStart);
+  const actualMins = parseTime24ToMinutes(actualCheckIn);
+  if (plannedMins === null || actualMins === null) return 0;
+  return Math.max(0, actualMins - plannedMins);
+}
+
+/**
+ * Derive late arrival and missing check-out indicators from attendance records.
+ */
+export function computeAttendanceAnomalies(records = []) {
+  const safeRecords = Array.isArray(records) ? records : [];
+  const lateArrivals = [];
+  const missingCheckOuts = [];
+  let totalLateMinutes = 0;
+
+  for (const rec of safeRecords) {
+    const lateByMinutes = getShiftLateMinutes(rec.plannedStart, rec.actualCheckIn);
+    if (rec.status === RECORD_STATUS.LATE || lateByMinutes > 0) {
+      totalLateMinutes += lateByMinutes;
+      lateArrivals.push({
+        id: rec.id,
+        dayLabel: rec.dayLabel,
+        employerName: rec.employerName,
+        jobTitle: rec.jobTitle,
+        plannedStart: rec.plannedStart,
+        actualCheckIn: rec.actualCheckIn,
+        lateByMinutes,
+      });
+    }
+
+    if (rec.status === RECORD_STATUS.MISSING_CHECKOUT || (rec.actualCheckIn && !rec.actualCheckOut)) {
+      missingCheckOuts.push({
+        id: rec.id,
+        dayLabel: rec.dayLabel,
+        employerName: rec.employerName,
+        jobTitle: rec.jobTitle,
+        plannedEnd: rec.plannedEnd,
+        actualCheckIn: rec.actualCheckIn,
+      });
+    }
+  }
+
+  const totalCount = safeRecords.length;
+  const onTimeCount = Math.max(0, totalCount - lateArrivals.length);
+  const punctualityRatePercent =
+    totalCount > 0 ? Math.round((onTimeCount / totalCount) * 100) : 100;
+
+  return {
+    lateArrivalCount: lateArrivals.length,
+    totalLateMinutes,
+    missingCheckOutCount: missingCheckOuts.length,
+    punctualityRatePercent,
+    lateArrivals,
+    missingCheckOuts,
+  };
+}
+
+/* --------------------------------------------------------------------------
+   Point 5: Timesheet, Correction Requests & Attendance History
+   -------------------------------------------------------------------------- */
+
+export const CORRECTION_STATUS = {
+  PENDING: 'pending',
+  APPROVED: 'approved',
+  REJECTED: 'rejected',
+};
+
+export const CORRECTION_TYPES = [
+  { value: 'missing_checkout', label: 'Missing Check-Out Time' },
+  { value: 'checkin_adjustment', label: 'Check-In Time Adjustment' },
+  { value: 'break_adjustment', label: 'Break Duration Adjustment' },
+];
+
+export const INITIAL_CORRECTION_REQUESTS = [
+  {
+    id: 'COR-2026-014',
+    shiftId: 'REC-2026-1222',
+    dayLabel: 'Tue, 22 Dec',
+    employerName: 'Oakridge Retail Plaza',
+    correctionType: 'missing_checkout',
+    requestedCheckIn: '09:55',
+    requestedCheckOut: '18:05',
+    reason: 'Phone battery died before tapping check-out at the exit gate.',
+    status: CORRECTION_STATUS.PENDING,
+    submittedAt: '2026-12-23T09:15:00',
+  },
+  {
+    id: 'COR-2026-011',
+    shiftId: 'REC-2026-1218',
+    dayLabel: 'Fri, 18 Dec',
+    employerName: 'Metro Co-Work Hub',
+    correctionType: 'checkin_adjustment',
+    requestedCheckIn: '10:05',
+    requestedCheckOut: '16:20',
+    reason: 'Building security badge scan delayed check-in at reception.',
+    status: CORRECTION_STATUS.APPROVED,
+    submittedAt: '2026-12-19T11:30:00',
+  },
+];
+
+export const INITIAL_ATTENDANCE_HISTORY = [
+  ...INITIAL_DAILY_RECORDS.map((rec) => ({
+    ...rec,
+    weekLabel: 'Current Week (Dec 18 – Dec 24)',
+    hourlyRateINR: 450,
+  })),
+  {
+    id: 'REC-2026-1215',
+    date: '2026-12-15',
+    dayLabel: 'Tue, 15 Dec',
+    weekLabel: 'Previous Week (Dec 11 – Dec 17)',
+    employerName: 'Skyline Corporate Suites',
+    jobTitle: 'UPS Battery & Distribution Check',
+    location: 'MG Road, Bengaluru',
+    plannedStart: '09:00',
+    plannedEnd: '17:00',
+    actualCheckIn: '08:55',
+    actualCheckOut: '17:05',
+    breakMinutes: 30,
+    plannedHours: 8,
+    actualHours: 7.67,
+    hourlyRateINR: 475,
+    status: RECORD_STATUS.ON_TIME,
+    approvalStatus: SHIFT_APPROVAL_STATUS.APPROVED,
+    note: 'Completed ahead of schedule.',
+  },
+  {
+    id: 'REC-2026-1213',
+    date: '2026-12-13',
+    dayLabel: 'Sun, 13 Dec',
+    weekLabel: 'Previous Week (Dec 11 – Dec 17)',
+    employerName: 'GreenLeaf Residences',
+    jobTitle: 'Emergency Generator Wiring Fix',
+    location: 'Indiranagar, 12th Main',
+    plannedStart: '10:00',
+    plannedEnd: '14:00',
+    actualCheckIn: '09:58',
+    actualCheckOut: '14:15',
+    breakMinutes: 0,
+    plannedHours: 4,
+    actualHours: 4.28,
+    hourlyRateINR: 520,
+    status: RECORD_STATUS.ON_TIME,
+    approvalStatus: SHIFT_APPROVAL_STATUS.APPROVED,
+    note: 'Weekend emergency callout.',
+  },
+];
+
+/**
+ * Compute weekly timesheet totals from daily records.
+ */
+export function computeTimesheetSummary(records = [], hourlyRateINR = 450) {
+  const safeRecords = Array.isArray(records) ? records : [];
+  const totalPlannedHours = Number(
+    safeRecords.reduce((sum, rec) => sum + (rec.plannedHours || 0), 0).toFixed(2),
+  );
+  const totalWorkedHours = Number(
+    safeRecords.reduce((sum, rec) => sum + (rec.actualHours || 0), 0).toFixed(2),
+  );
+  const totalBreakMinutes = safeRecords.reduce((sum, rec) => sum + (rec.breakMinutes || 0), 0);
+  const estimatedEarningsINR = Math.round(totalWorkedHours * hourlyRateINR);
+  const pendingApprovalCount = safeRecords.filter(
+    (rec) => rec.approvalStatus !== SHIFT_APPROVAL_STATUS.APPROVED,
+  ).length;
+
+  return {
+    shiftCount: safeRecords.length,
+    totalPlannedHours,
+    totalWorkedHours,
+    totalBreakMinutes,
+    estimatedEarningsINR,
+    pendingApprovalCount,
+  };
+}
+
+/**
+ * Map correction request status to display label and CSS tone.
+ */
+export function getCorrectionStatusMeta(status) {
+  switch (status) {
+    case CORRECTION_STATUS.APPROVED:
+      return { label: 'Approved', tone: 'active' };
+    case CORRECTION_STATUS.REJECTED:
+      return { label: 'Declined', tone: 'danger' };
+    case CORRECTION_STATUS.PENDING:
+    default:
+      return { label: 'Pending Review', tone: 'warning' };
+  }
+}
+
+/**
+ * Map employer approval status to display label and CSS tone.
+ */
+export function getApprovalStatusMeta(status) {
+  switch (status) {
+    case SHIFT_APPROVAL_STATUS.APPROVED:
+      return { label: 'Approved', tone: 'active' };
+    case SHIFT_APPROVAL_STATUS.NEEDS_REVIEW:
+      return { label: 'Needs Review', tone: 'danger' };
+    case SHIFT_APPROVAL_STATUS.PENDING:
+    default:
+      return { label: 'Pending Approval', tone: 'warning' };
+  }
+}

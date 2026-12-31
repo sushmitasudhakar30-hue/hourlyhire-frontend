@@ -8,6 +8,9 @@
 
 import {
   ATTENDANCE_STATUS,
+  CORRECTION_STATUS,
+  INITIAL_ATTENDANCE_HISTORY,
+  INITIAL_CORRECTION_REQUESTS,
   INITIAL_DAILY_RECORDS,
   INITIAL_TODAY_SHIFTS,
   INITIAL_WEEKLY_SUMMARY,
@@ -100,5 +103,42 @@ export const attendanceService = {
    */
   async getPlannedVsActualHours() {
     return cloneData(INITIAL_DAILY_RECORDS);
+  },
+
+  /**
+   * GET /api/worker/attendance/exceptions
+   */
+  async getAttendanceExceptions() {
+    return cloneData(INITIAL_DAILY_RECORDS);
+  },
+
+  /**
+   * GET /api/worker/attendance/timesheet
+   */
+  async getTimesheetData() {
+    return {
+      worker: cloneData(INITIAL_WORKER_PROFILE),
+      records: cloneData(INITIAL_DAILY_RECORDS),
+      corrections: cloneData(INITIAL_CORRECTION_REQUESTS),
+    };
+  },
+
+  /**
+   * POST /api/worker/attendance/corrections
+   */
+  async submitCorrectionRequest(payload) {
+    return {
+      id: `COR-${Date.now()}`,
+      ...payload,
+      status: CORRECTION_STATUS.PENDING,
+      submittedAt: new Date().toISOString(),
+    };
+  },
+
+  /**
+   * GET /api/worker/attendance/history
+   */
+  async getAttendanceHistory() {
+    return cloneData(INITIAL_ATTENDANCE_HISTORY);
   },
 };

@@ -1,5 +1,6 @@
 import { useCallback, useEffect, useMemo, useState } from 'react';
 import {
+  computeAttendanceAnomalies,
   computePlannedVsActualComparison,
   computeWorkingHoursSummary,
 } from '../models/attendanceModel.js';
@@ -75,6 +76,15 @@ export function useDailyRecordsController() {
     [filteredRecords],
   );
 
+  const anomalies = useMemo(
+    () => computeAttendanceAnomalies(records),
+    [records],
+  );
+
+  const focusExceptionFilter = useCallback((nextStatus) => {
+    setStatusFilter((prev) => (prev === nextStatus ? 'all' : nextStatus));
+  }, []);
+
   return {
     records: filteredRecords,
     totalRecordCount: records.length,
@@ -83,6 +93,8 @@ export function useDailyRecordsController() {
     retryLoad: () => loadRecords(),
     summary,
     plannedVsActual,
+    anomalies,
+    focusExceptionFilter,
     statusFilter,
     setStatusFilter,
     searchQuery,

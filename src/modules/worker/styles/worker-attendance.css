@@ -1051,8 +1051,251 @@
   justify-content: flex-end;
 }
 
+/* ----------- Point 4: Late Arrival & Missing Check-Out Indicators ------- */
+.wa-indicators-grid {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 16px;
+}
+
+.wa-indicator-card {
+  display: flex;
+  flex-direction: column;
+  gap: 14px;
+  padding: 18px 20px;
+  border-radius: var(--radius-lg);
+  background: var(--cream-50);
+  border: 1px solid var(--line);
+  box-shadow: var(--shadow-sm);
+}
+
+.wa-indicator-card--warning {
+  border-color: rgba(217, 119, 6, 0.3);
+}
+
+.wa-indicator-card--danger {
+  border-color: rgba(179, 38, 30, 0.28);
+}
+
+.wa-indicator-card__head {
+  display: flex;
+  align-items: flex-start;
+  justify-content: space-between;
+  gap: 12px;
+  flex-wrap: wrap;
+}
+
+.wa-indicator-card__title-group {
+  display: flex;
+  align-items: flex-start;
+  gap: 12px;
+}
+
+.wa-indicator-card__title-group h3 {
+  font-size: 0.98rem;
+  font-weight: 750;
+  color: var(--ink-900);
+}
+
+.wa-indicator-card__title-group p {
+  margin-top: 3px;
+  font-size: 0.82rem;
+  color: var(--muted);
+}
+
+.wa-indicator-card__icon {
+  width: 36px;
+  height: 36px;
+  border-radius: 10px;
+  display: grid;
+  place-items: center;
+  flex: none;
+}
+
+.wa-indicator-card__icon--warning {
+  background: #fef3c7;
+  color: #92400e;
+}
+
+.wa-indicator-card__icon--danger {
+  background: #fee2e2;
+  color: var(--danger);
+}
+
+.wa-indicator-list {
+  list-style: none;
+  padding: 0;
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+}
+
+.wa-indicator-list__item {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  padding: 10px 12px;
+  border-radius: var(--radius-sm);
+  background: #ffffff;
+  border: 1px solid var(--line);
+}
+
+.wa-indicator-list__item strong {
+  display: block;
+  font-size: 0.84rem;
+  color: var(--ink-900);
+}
+
+.wa-indicator-list__item span {
+  display: block;
+  font-size: 0.77rem;
+  color: var(--muted);
+}
+
+.wa-inline-badge {
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+  padding: 3px 9px;
+  border-radius: var(--radius-pill);
+  font-size: 0.72rem;
+  font-weight: 700;
+  white-space: nowrap;
+  width: fit-content;
+}
+
+.wa-inline-badge--warning {
+  background: #fef3c7;
+  color: #92400e;
+}
+
+.wa-inline-badge--danger {
+  background: #fee2e2;
+  color: var(--danger);
+}
+
+.wa-checkin-cell {
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+}
+
+.wa-correction-link {
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+  padding: 5px 11px;
+  border-radius: var(--radius-pill);
+  background: #fee2e2;
+  color: var(--danger);
+  font-size: 0.76rem;
+  font-weight: 700;
+  white-space: nowrap;
+  transition: background-color 0.2s;
+}
+
+.wa-correction-link:hover {
+  background: #fecaca;
+}
+
+/* ----------- Point 5: Timesheet & Correction Request Form --------------- */
+.wa-link-btn {
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+  padding: 6px 11px;
+  border-radius: var(--radius-pill);
+  border: 1px solid var(--line);
+  background: #ffffff;
+  color: var(--ink-900);
+  font-size: 0.78rem;
+  font-weight: 650;
+  cursor: pointer;
+  transition: border-color 0.2s, background-color 0.2s, color 0.2s;
+}
+
+.wa-link-btn:hover {
+  border-color: var(--brand-500);
+  background: var(--brand-50);
+  color: var(--brand-700);
+}
+
+.wa-correction-grid {
+  display: grid;
+  grid-template-columns: minmax(0, 1.15fr) minmax(0, 1fr);
+  gap: 20px;
+  align-items: start;
+}
+
+.wa-form {
+  display: flex;
+  flex-direction: column;
+  gap: 16px;
+}
+
+.wa-form-row {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 14px;
+}
+
+.wa-correction-list {
+  list-style: none;
+  padding: 0;
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+}
+
+.wa-correction-item {
+  padding: 14px;
+  border-radius: var(--radius);
+  background: #ffffff;
+  border: 1px solid var(--line);
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+}
+
+.wa-correction-item__top {
+  display: flex;
+  align-items: flex-start;
+  justify-content: space-between;
+  gap: 10px;
+  flex-wrap: wrap;
+}
+
+.wa-correction-item__top strong {
+  display: block;
+  font-size: 0.88rem;
+  color: var(--ink-900);
+}
+
+.wa-correction-item__id {
+  display: block;
+  font-size: 0.74rem;
+  color: var(--muted);
+}
+
+.wa-correction-item__times {
+  font-size: 0.8rem;
+  font-weight: 650;
+  color: var(--brand-700);
+  font-variant-numeric: tabular-nums;
+}
+
+.wa-correction-item__reason {
+  font-size: 0.82rem;
+  color: var(--text-soft);
+}
+
 /* ---------------------------- Responsive -------------------------------- */
 @media (max-width: 1024px) {
+  .wa-correction-grid {
+    grid-template-columns: 1fr;
+  }
+
   .wa-shell {
     grid-template-columns: 1fr;
   }
@@ -1142,6 +1385,10 @@
 }
 
 @media (max-width: 768px) {
+  .wa-indicators-grid {
+    grid-template-columns: 1fr;
+  }
+
   .wa-pva-row {
     grid-template-columns: 1fr;
     gap: 10px;
@@ -1210,6 +1457,10 @@
 }
 
 @media (max-width: 640px) {
+  .wa-form-row {
+    grid-template-columns: 1fr;
+  }
+
   .wa-search-box {
     max-width: none;
   }

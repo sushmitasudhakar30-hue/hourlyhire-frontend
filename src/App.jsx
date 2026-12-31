@@ -25,8 +25,11 @@ const WorkerAttendanceDashboard = lazy(() =>
 const DailyAttendanceRecords = lazy(() =>
   import('./modules/worker/views/DailyAttendanceRecords.jsx'),
 );
-const WorkerFeaturePlaceholder = lazy(() =>
-  import('./modules/worker/views/WorkerFeaturePlaceholder.jsx'),
+const WorkerTimesheetView = lazy(() =>
+  import('./modules/worker/views/WorkerTimesheetView.jsx'),
+);
+const WorkerAttendanceHistoryView = lazy(() =>
+  import('./modules/worker/views/WorkerAttendanceHistoryView.jsx'),
 );
 
 /**
@@ -133,14 +136,7 @@ function AppShell({ reloaded }) {
               path="timesheet"
               element={
                 <Suspense fallback={<div className="container section">Loading timesheet...</div>}>
-                  <WorkerFeaturePlaceholder
-                    title="Timesheet & Correction Requests"
-                    description="Point 5: Weekly timesheet view and attendance correction request submission."
-                    points={[
-                      'Weekly timesheet breakdown by shift and employer',
-                      'Submit attendance correction requests with reason and revised time',
-                    ]}
-                  />
+                  <WorkerTimesheetView />
                 </Suspense>
               }
             />
@@ -148,14 +144,7 @@ function AppShell({ reloaded }) {
               path="history"
               element={
                 <Suspense fallback={<div className="container section">Loading history...</div>}>
-                  <WorkerFeaturePlaceholder
-                    title="Attendance History & Approvals"
-                    description="Points 5–6: Historical attendance records and employer approval statuses."
-                    points={[
-                      'Filterable attendance history across past bookings',
-                      'Employer attendance approval status (Pending, Approved, Needs Review)',
-                    ]}
-                  />
+                  <WorkerAttendanceHistoryView />
                 </Suspense>
               }
             />

@@ -1,5 +1,6 @@
 import { useDailyRecordsController } from '../controllers/useDailyRecordsController.js';
 import WorkingHoursSummaryBar from '../components/WorkingHoursSummaryBar.jsx';
+import AttendanceExceptionIndicators from '../components/AttendanceExceptionIndicators.jsx';
 import PlannedVsActualComparison from '../components/PlannedVsActualComparison.jsx';
 import DailyRecordsTable from '../components/DailyRecordsTable.jsx';
 import '../styles/worker-attendance.css';
@@ -16,6 +17,8 @@ export default function DailyAttendanceRecords() {
     retryLoad,
     summary,
     plannedVsActual,
+    anomalies,
+    focusExceptionFilter,
     statusFilter,
     setStatusFilter,
     searchQuery,
@@ -56,6 +59,12 @@ export default function DailyAttendanceRecords() {
         ) : (
           <>
             <WorkingHoursSummaryBar summary={summary} />
+
+            <AttendanceExceptionIndicators
+              anomalies={anomalies}
+              activeStatusFilter={statusFilter}
+              onFilterByStatus={focusExceptionFilter}
+            />
 
             <PlannedVsActualComparison comparison={plannedVsActual} />
 

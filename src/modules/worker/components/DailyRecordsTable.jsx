@@ -1,9 +1,10 @@
 import { Fragment, memo } from 'react';
-import { ChevronDown, ChevronUp, MapPin, Search } from 'lucide-react';
+import { AlertTriangle, ChevronDown, ChevronUp, ClockAlert, MapPin, Search } from 'lucide-react';
 import {
   RECORD_STATUS,
   formatScheduledTime,
   getRecordStatusMeta,
+  getShiftLateMinutes,
 } from '../models/attendanceModel.js';
 
 const FILTER_OPTIONS = [
@@ -94,6 +95,10 @@ const DailyRecordsTable = memo(function DailyRecordsTable({
               {records.map((rec) => {
                 const statusMeta = getRecordStatusMeta(rec.status);
                 const isExpanded = expandedRecordId === rec.id;
+                const lateMinutes = getShiftLateMinutes(rec.plannedStart, rec.actualCheckIn);
+                const isMissingOut =
+                  rec.status === RECORD_STATUS.MISSING_CHECKOUT ||
+                  (Boolean(rec.actualCheckIn) && !rec.actualCheckOut);
 
                 return (
                   <Fragment key={rec.id}>
@@ -113,8 +118,23 @@ const DailyRecordsTable = memo(function DailyRecordsTable({
                         <span className="wa-cell-sub"> ({rec.plannedHours}h)</span>
                       </td>
                       <td data-label="Check-In / Out" className="wa-tabular">
-                        {rec.actualCheckIn ? formatScheduledTime(rec.actualCheckIn) : '--:--'} –{' '}
-                        {rec.actualCheckOut ? formatScheduledTime(rec.actualCheckOut) : 'Missing'}
+                        <div className="wa-checkin-cell">
+                          <span>
+                            {rec.actualCheckIn ? formatScheduledTime(rec.actualCheckIn) : '--:--'} –{' '}
+                            {rec.actualCheckOut ? formatScheduledTime(rec.actualCheckOut) : 'Missing'}
+                          </span>
+                          {lateMinutes > 0 && (
+                            <span className="wa-inline-badge wa-inline-badge--warning">
+                              <ClockAlert size={12} aria-hidden="true" />+{lateMinutes}m late
+                            </span>
+                          )}
+                          {isMissingOut && (
+                            <span className="wa-inline-badge wa-inline-badge--danger">
+                              <AlertTriangle size={12} aria-hidden="true" />
+                              No check-out
+                            </span>
+                          )}
+                        </div>
                       </td>
                       <td data-label="Worked" className="wa-tabular">
                         <strong>{rec.actualHours > 0 ? `${rec.actualHours} hrs` : '—'}</strong>
